@@ -1,16 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { Auth } from '../../services/auth';
 import { Login } from './login';
 
 describe('Login', () => {
   let component: Login;
   let fixture: ComponentFixture<Login>;
+  let authService: Auth;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Login],
     }).compileComponents();
-
+    authService = TestBed.inject(Auth);
+    const loginSpy = vi.spyOn(authService, 'login');
     fixture = TestBed.createComponent(Login);
     component = fixture.componentInstance;
     await fixture.whenStable();
@@ -44,5 +46,17 @@ describe('Login', () => {
 
     expect(component.loginForm.controls.email.touched).toBe(true);
     expect(component.loginForm.controls.password.touched).toBe(true);
+  });
+  it('should call Auth.login when submitting a valid form', () => {
+    const loginSpy = vi.spyOn(authService, 'login');
+
+    component.loginForm.setValue({
+      email: 'test@fintrack.com',
+      password: '12345678',
+    });
+
+    component.onSubmit();
+
+    expect(loginSpy).toHaveBeenCalledWith('test@fintrack.com', '12345678');
   });
 });

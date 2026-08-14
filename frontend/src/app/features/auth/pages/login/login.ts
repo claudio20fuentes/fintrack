@@ -1,6 +1,6 @@
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Component } from '@angular/core';
-
+import { Component, inject } from '@angular/core';
+import { Auth } from '../../services/auth';
 @Component({
   selector: 'app-login',
   imports: [ReactiveFormsModule],
@@ -8,6 +8,8 @@ import { Component } from '@angular/core';
   styleUrl: './login.scss',
 })
 export class Login {
+  private readonly authService = inject(Auth);
+
   loginForm = new FormGroup({
     email: new FormControl('', {
       nonNullable: true,
@@ -24,6 +26,9 @@ export class Login {
       this.loginForm.markAllAsTouched();
       return;
     }
-    console.log(this.loginForm.value);
+    this.authService.login(
+      this.loginForm.controls.email.value,
+      this.loginForm.controls.password.value,
+    );
   }
 }
